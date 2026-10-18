@@ -826,6 +826,29 @@
 			</div>
 
 			<!-- ギルドスキルフィルタ（特殊UI） -->
+			<div v-if="activeMainTab === 'petPassive'" class="filter-group">
+				<label>{{ t('ペットの効果') }}
+					<select v-model="petRankingMode">
+						<option value="passive">{{ t('パッシブ・使用スキル') }}</option>
+						<option value="potential">{{ t('潜在') }}</option>
+					</select>
+				</label>
+				<template v-if="petRankingMode === 'potential'">
+					<label>{{ t('等級') }}
+						<select v-model.number="petPotentialGrade">
+							<option :value="0">{{ t('すべて') }}</option>
+							<option v-for="grade in 6" :key="grade" :value="grade">{{ grade }}</option>
+						</select>
+					</label>
+					<p>{{ t('各効果・等級の最小値と最大値を比較します。通常・特殊の共通候補はまとめて表示します。等級は1が最低、6が最高です。') }}</p>
+					<p>{{ t('経験値・Ely・移動速度など、換算に未対応の効果はスコア0です。出現確率は考慮しません。') }}</p>
+					<div>
+						<button type="button" :disabled="petPotentialCurrentPage <= 1" @click="petPotentialPage = petPotentialCurrentPage - 1">{{ t('前へ') }}</button>
+						<span>{{ petPotentialCurrentPage }} / {{ petPotentialPageCount }} ({{ petPotentialRankings.data.length }}{{ t('件') }})</span>
+						<button type="button" :disabled="petPotentialCurrentPage >= petPotentialPageCount" @click="petPotentialPage = petPotentialCurrentPage + 1">{{ t('次へ') }}</button>
+					</div>
+				</template>
+			</div>
 			<div v-if="activeMainTab === 'guild'" class="filter-group">
 				<label v-for="grade in ['初級', '中級', '上級']" :key="grade" class="filter-checkbox">
 					<input type="checkbox" v-model="guildSkillGradeFilters[grade]" :disabled="isLastCheckedGuildGrade(grade)">
@@ -841,8 +864,8 @@
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="(item, index) in (activeMainTab === 'guild' ? activeRanking.data : activeRanking.data.slice(0, 1000))" :key="`${activeMainTab}-${item.id}`">
-								<td>{{ index + 1 }}</td>
+							<tr v-for="(item, index) in (activeMainTab === 'petPassive' && petRankingMode === 'potential' ? activeRanking.data.slice((petPotentialCurrentPage - 1) * 100, petPotentialCurrentPage * 100) : activeMainTab === 'guild' ? activeRanking.data : activeRanking.data.slice(0, 1000))" :key="`${activeMainTab}-${item.id}`">
+								<td>{{ index + 1 + (activeMainTab === 'petPassive' && petRankingMode === 'potential' ? (petPotentialCurrentPage - 1) * 100 : 0) }}</td>
 								<td v-if="'name' in item">{{ item.name }}</td>
 								<td v-if="'category' in item">{{ te(item.category) }}</td>
 								<td v-if="'route' in item">{{ item.route }}</td>
@@ -868,6 +891,7 @@
 	<script src="js/data/transcend-skills-data.js"></script>
 	<script src="js/data/guild-skills-data.js"></script>
 	<script src="js/data/pet-passives-data.js"></script>
+	<script src="js/data/pet-potential-data.js"></script>
 	<script src="js/data/awaken-skills-data.js"></script>
 	<script src="js/data/character-level-data.js"></script>
 	<script src="js/data/awaken-coords-data.js"></script>
