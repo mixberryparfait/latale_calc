@@ -641,7 +641,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 30
   },
   {
-    "name": "筋力、魔法力-\\nダメージ減少(+)+",
+    "name": "筋力、魔法力-\nダメージ減少(+)+",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
@@ -652,7 +652,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 100
   },
   {
-    "name": "幸運 -\\n体力+",
+    "name": "幸運 -\n体力+",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
@@ -663,7 +663,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 100
   },
   {
-    "name": "体力 -\\n筋力、魔法力+",
+    "name": "体力 -\n筋力、魔法力+",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
@@ -674,7 +674,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 100
   },
   {
-    "name": "命中率 -\\n貫通力+",
+    "name": "命中率 -\n貫通力+",
     "position": 5,
     "base_cost": 4,
     "cost_per_level": 0,
@@ -685,7 +685,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 10
   },
   {
-    "name": "防御力 -\\n追加ダメージ+",
+    "name": "防御力 -\n追加ダメージ+",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
@@ -696,7 +696,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 200
   },
   {
-    "name": "防御/抵抗力 -\\n武器属性力+",
+    "name": "防御/抵抗力 -\n武器属性力+",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
@@ -707,7 +707,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 50
   },
   {
-    "name": "抵抗力 -\\n筋力、魔法力+",
+    "name": "抵抗力 -\n筋力、魔法力+",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
@@ -718,7 +718,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 40
   },
   {
-    "name": "全ステータス-\\n最大HP+",
+    "name": "全ステータス-\n最大HP+",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
@@ -729,7 +729,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 40
   },
   {
-    "name": "移動速度 -\\n武器属性力(%)+",
+    "name": "移動速度 -\n武器属性力(%)+",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
@@ -740,7 +740,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 10
   },
   {
-    "name": "クリティカル確率 -\\n最大HP(%)+",
+    "name": "クリティカル確率 -\n最大HP(%)+",
     "position": 5,
     "base_cost": 3,
     "cost_per_level": 0,
@@ -751,7 +751,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 15
   },
   {
-    "name": "最大HP-\\n最小ダメージ+",
+    "name": "最大HP-\n最小ダメージ+",
     "position": 5,
     "base_cost": 3,
     "cost_per_level": 0,
@@ -762,7 +762,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 100
   },
   {
-    "name": "最大HP(%) -\\n最大ダメージ+",
+    "name": "最大HP(%) -\n最大ダメージ+",
     "position": 5,
     "base_cost": 3,
     "cost_per_level": 0,
@@ -773,7 +773,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 15
   },
   {
-    "name": "ダメージ減少(%) -\\nクリティカルダメージ+",
+    "name": "ダメージ減少(%) -\nクリティカルダメージ+",
     "position": 5,
     "base_cost": 5,
     "cost_per_level": 0,
@@ -784,7 +784,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 10
   },
   {
-    "name": "一般モンスター支配力-\\n最小ダメージ+",
+    "name": "一般モンスター支配力-\n最小ダメージ+",
     "position": 5,
     "base_cost": 5,
     "cost_per_level": 0,
@@ -795,7 +795,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 30
   },
   {
-    "name": "ボスモンスター支配力-\\n最大ダメージ+",
+    "name": "ボスモンスター支配力-\n最大ダメージ+",
     "position": 5,
     "base_cost": 5,
     "cost_per_level": 0,
@@ -872,7 +872,7 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 7
   },
   {
-    "name": "筋力(%)\\n魔法力(%)",
+    "name": "筋力(%)\n魔法力(%)",
     "position": 6,
     "base_cost": 1,
     "cost_per_level": 0,

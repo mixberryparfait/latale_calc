@@ -224,7 +224,7 @@
 			</div>
 			<div>
 				<div>{{ t("平均スキルダメ") }}</div>
-				<div>{{ formatDamage(現在スキル単発ダメージ.damage * 現在スキル.HIT数) }}</div>
+				<div>{{ formatDamage(現在スキル単発ダメージ.skillDamage) }}</div>
 			</div>
 			</div>
 
@@ -234,6 +234,7 @@
 
 				<div class="skill-settings mb-4">
 					<div class="label-accent">{{ t("スキル設定") }}</div>
+                    <p class="skill-effects-help">{{ t('同時に発動する効果を1つのスキルとして計算します。レベルとウェイトは共通、各効果の数値は個別に調整できます。') }}</p>
 
 				<div class="flex items-center gap-4 mb-3">
 					<div>
@@ -275,7 +276,8 @@
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="(skill, index) in スキルリスト" :key="index"
+                            <template v-for="(skill, index) in スキルリスト" :key="index">
+							<tr
 								:class="{ 'skill-row-active': index === 選択中スキルインデックス }"
                                 tabindex="0"
                                 :title="t(skillTimeline?.settingDetail(index))"
@@ -284,10 +286,14 @@
                                 @keydown.enter.self="選択中スキルインデックス = index"
                                 @keydown.space.self.prevent="選択中スキルインデックス = index">
                                     <td class="skill-name-cell">
+                                        <div class="skill-name-control">
 										<select :aria-label="t(&#x27;スキル選択 &#x27; + (index + 1))" v-model="skill.スキルID" class="input-full" :disabled="!共通職業">
 											<option value="">{{ t("手動入力") }}</option>
-											<option v-for="s in 共通職業選択可能スキル" :key="s.ID" :value="s.ID" :hidden="スキル覚醒表示 !== '両方' && s.スキル名.startsWith('【覚醒】') !== (スキル覚醒表示 === '覚醒済み')">{{ s.スキル名 }}（{{ t(s.スキルタイプ) }}{{ s.選択条件 ? '・' + s.選択条件 : '' }}）</option>
+                                            <option v-for="s in 共通職業選択可能スキル" :key="s.ID" :value="s.ID" :hidden="(getSkillCast(s.ID)?.members[0] !== s.ID && s.ID !== skill.スキルID) || (スキル覚醒表示 !== '両方' && s.スキル名.startsWith('【覚醒】') !== (スキル覚醒表示 === '覚醒済み'))">{{ getSkillCastLabel(s) }}</option>
 										</select>
+                                        <button v-if="!skill.追加効果.length && !skill.複合設定 && (getSkillCast(skill.スキルID)?.members.length > 1 || getSkillCast(skill.スキルID)?.attackParts?.length > 1)" type="button" class="skill-effects-enable" :title="t('この行に同時発動する効果を追加します。別の行にも同じ効果を設定している場合は、重複する行を削除してください。')" @click="enableSkillEffects(index)">{{ t('効果をまとめる') }}</button>
+                                        <button type="button" class="skill-effect-add" :title="t('このスキルに手動入力の効果を追加します')" :aria-label="t('スキル {0}に効果を追加', [index + 1])" @click="addManualSkillEffect(index)">{{ t('＋ 効果') }}</button>
+                                        </div>
 									</td>
 							<td>
 								<div class="skill-level-setting">
@@ -344,12 +350,24 @@
 					</button>
 					</td>
 								</tr>
+                                <tr v-for="(effect, effectIndex) in skill.追加効果" :key="effect.スキルID" class="skill-effect-row" :class="{ 'skill-row-active': index === 選択中スキルインデックス }">
+                                    <td class="skill-effect-name"><span class="skill-effects-badge">{{ t('↑ 上のスキルに合算') }}</span> {{ t('効果 {0}', [effectIndex + 2]) }} <small>{{ t(effect.手動 ? '手動入力' : effect.タイプ) }}</small></td>
+                                    <td></td>
+                                    <td><button type="button" class="type-toggle-btn" @click="effect.タイプ = effect.タイプ === '召喚' ? '攻撃' : '召喚'">{{ t(effect.タイプ) }}</button></td>
+                                    <td><input :aria-label="t('効果 {0}の係数', [effectIndex + 2])" type="number" step="0.1" class="input-numeric-md" v-model.lazy.number="effect.倍率"></td>
+                                    <td><input :aria-label="t('効果 {0}の追加ダメ', [effectIndex + 2])" type="number" class="input-numeric-lg" v-model.lazy.number="effect.追加ダメ"></td>
+                                    <td><input v-if="effect.タイプ === '召喚'" :aria-label="t('効果 {0}の召喚補正', [effectIndex + 2])" type="number" class="input-numeric-sm" v-model.lazy.number="effect.召喚補正"><span v-else>-</span></td>
+                                    <td><input :aria-label="t('効果 {0}のHIT数', [effectIndex + 2])" type="number" min="1" class="input-numeric-xs" v-model.lazy.number="effect.HIT数"></td>
+                                    <td><span class="skill-effect-shared" :title="t('親スキルと共通')">{{ skill.ウェイト }}</span></td>
+                                    <td><button v-if="effect.手動" type="button" class="delete-button" :title="t('追加した効果を削除')" :aria-label="t('効果 {0}を削除', [effectIndex + 2])" @click="removeManualSkillEffect(index, effect.スキルID)">×</button></td>
+                                </tr>
+                            </template>
 							</tbody>
 						</table>
 					</div>
 
 					<!-- 追加ボタン（テーブルの外、中央配置） -->
-					<div v-if="スキルリスト.length < 10" class="text-center mt-2">
+					<div v-if="スキルリスト.length < 30" class="text-center mt-2">
 					<button @click="addスキルタブ"
 						class="add-skill-button">
 						{{ t("+ スキル追加") }}
@@ -603,7 +621,60 @@
 								<td>{{ option.excluded ? t('対象外') : formatRankingDamage(option.score) }}</td>
 							</tr></tbody>
 						</table></div>
+						<div class="score-source-apply">
+							<label :for="'score-source-' + item.id">{{ t('内訳の登録先') }}</label>
+							<select :id="'score-source-' + item.id" v-model="sourceTargets[item.id]">
+								<option :value="undefined" disabled>{{ t('項目を選択') }}</option>
+								<optgroup v-for="group in sourceGroups" :key="group.label" :label="t(group.label)">
+									<option v-for="name in group.names" :key="name" :value="name">{{ sourceSaved[name] ? '✓ ' : '' }}{{ t(name) }}</option>
+								</optgroup>
+							</select>
+							<button type="button" :disabled="!sourceTargets[item.id]" @click="applyScoreSource(item)">{{ t(sourceSaved[sourceTargets[item.id]] ? '置き換えて反映' : '内訳に反映') }}</button>
+							<button v-if="sourceSaved[sourceTargets[item.id]]" type="button" @click="applyScoreSource(item, true)">{{ t('この項目に追加') }}</button>
+						</div>
 					</div>
+					<section class="score-sources" aria-labelledby="score-sources-title">
+						<header class="score-sources-header">
+							<div><span class="score-sources-eyebrow">SCORE BREAKDOWN</span><h3 id="score-sources-title">{{ t('キャラクターのスコア内訳') }}</h3></div>
+							<span class="score-sources-count">{{ sourceSummary.count }} / {{ sourceSummary.rows.length }} {{ t('登録済み') }}</span>
+						</header>
+						<p class="score-sources-help">{{ t('結果の登録先を選んで反映すると、項目ごとのステータスとスコアを保存します。複数の画像に分かれた効果は「この項目に追加」でまとめられます。') }}</p>
+						<p class="score-sources-help">{{ t('同じ効果の二重登録に注意してください。装備に含まれる覚醒・エンチャントや、覚醒に含まれる覚醒石は別項目へ重複登録しないでください。') }}</p>
+						<p v-if="sourceMessage" role="status">{{ sourceMessage }}</p>
+						<p v-if="sourceSummary.invalid" role="alert" class="text-danger">{{ t('現在のステータス・スキル設定ではスコアを計算できません') }}</p>
+						<div class="score-sources-overview">
+							<div class="score-sources-chart" :style="{ background: sourceSummary.background }" role="img" :aria-label="t('登録済みスコアの構成比。項目別の数値は隣の一覧に表示しています。')">
+								<div class="score-sources-chart-center"><span>{{ t('合計スコア') }}</span><strong>{{ sourceSummary.invalid ? '—' : formatRankingDamage(sourceSummary.total) }}</strong><small>{{ t(換算方法) }}</small></div>
+							</div>
+							<div class="score-sources-legend">
+								<p v-if="!sourceSummary.slices.length" class="score-sources-empty">{{ t(sourceSummary.count ? '正のスコアが計算されると円グラフを表示します。' : 'まずは1項目、結果を反映してみましょう。登録するたびに内訳が見えてきます。') }}</p>
+								<div v-for="row in sourceSummary.slices" :key="row.name" class="score-sources-legend-row">
+									<span class="score-sources-dot" :style="{ background: row.color }"></span><span>{{ t(row.name) }}</span><strong>{{ row.percent.toFixed(1) }}%</strong><span>{{ formatRankingDamage(row.score) }}</span>
+								</div>
+							</div>
+						</div>
+						<p class="score-sources-help">{{ t('円グラフは登録済みの正のスコアの構成比です。未登録・対象外の効果は含まず、実際の総ダメージへの寄与率ではありません。設定や換算方法を変えると再計算します。') }}</p>
+						<p v-if="sourceSummary.hasNegative" class="score-sources-help">{{ t('負のスコアは合計と項目一覧に含め、円グラフからは除外しています。') }}</p>
+						<p class="score-sources-help">{{ t('登録内容はこのブラウザに自動保存します。未登録は0ではなく、未集計として扱います。') }}</p>
+						<div v-for="group in sourceGroups" :key="group.label" class="score-sources-group">
+							<h4>{{ t(group.label) }}</h4>
+							<div class="score-sources-grid">
+								<template v-for="row in sourceSummary.rows" :key="row.name">
+									<details v-if="group.names.includes(row.name)" class="score-source-card" :class="{ 'is-registered': row.registered }">
+										<summary><span class="score-sources-dot" :style="{ background: row.registered ? row.color : '#5D6A85' }"></span><span>{{ t(row.name) }}</span><strong>{{ row.registered ? (row.score === null ? '—' : formatRankingDamage(row.score)) : t('未登録') }}</strong></summary>
+										<div class="score-source-detail">
+											<p v-if="!row.registered">{{ t('画像の読み取り結果から、この項目を選んで反映してください。') }}</p>
+											<div v-for="(entry, index) in row.items" :key="index">
+												<h5>{{ entry.label }}</h5>
+												<ul><li v-for="(option, optionIndex) in entry.options" :key="optionIndex"><span>{{ option.name }}</span><span>{{ option.excluded ? t('対象外') : formatRankingDamage(option.score) }}</span></li></ul>
+											</div>
+											<button v-if="row.registered" type="button" @click="removeScoreSource(row.name)">{{ t('登録を解除') }}</button>
+										</div>
+									</details>
+								</template>
+							</div>
+						</div>
+					</section>
 				</section>
 				<div v-else>
 					<h3 v-if="!isSetSimulation" class="section-header">
@@ -866,7 +937,7 @@
 						<tbody>
 							<tr v-for="(item, index) in (activeMainTab === 'petPassive' && petRankingMode === 'potential' ? activeRanking.data.slice((petPotentialCurrentPage - 1) * 100, petPotentialCurrentPage * 100) : activeMainTab === 'guild' ? activeRanking.data : activeRanking.data.slice(0, 1000))" :key="`${activeMainTab}-${item.id}`">
 								<td>{{ index + 1 + (activeMainTab === 'petPassive' && petRankingMode === 'potential' ? (petPotentialCurrentPage - 1) * 100 : 0) }}</td>
-								<td v-if="'name' in item">{{ item.name }}</td>
+								<td v-if="'name' in item" :style="{ whiteSpace: activeMainTab.startsWith('transcend2') ? 'pre-line' : null }">{{ item.name }}</td>
 								<td v-if="'category' in item">{{ te(item.category) }}</td>
 								<td v-if="'route' in item">{{ item.route }}</td>
 								<td v-if="'stats' in item">{{ te(item.stats) }}</td>
@@ -887,6 +958,7 @@
 	<!-- 静的データファイル -->
 	<script src="js/data/skills-data.js"></script>
 	<script src="js/data/skill-level-data.js"></script>
+    <script src="js/data/skill-cast-data.js"></script>
 	<script src="js/data/enemies-data.js"></script>
 	<script src="js/data/transcend-skills-data.js"></script>
 	<script src="js/data/guild-skills-data.js"></script>
