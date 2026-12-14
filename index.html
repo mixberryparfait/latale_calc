@@ -44,7 +44,7 @@
 		}
 	</script>
 	<!-- コンパイル済みCSS -->
-	<link rel="stylesheet" href="styles.css">
+	<link rel="stylesheet" href="styles.css?v=20261215-share">
 	<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="i18n.css">
 </head>
@@ -59,6 +59,39 @@
 			</h1>
             <div class="language-switch" role="group" aria-label="日本語 / 한국어"><button type="button" data-language="ja" lang="ja">日本語</button><button type="button" data-language="ko" lang="ko">한국어</button></div>
 		</div>
+
+	<template id="capture-chart">
+		<section class="capture-chart">
+			<header class="score-sources-header">
+				<h5>{{ graph.title }}</h5>
+				<small>{{ visible.length }}件</small>
+			</header>
+			<input v-if="graph.data.length > 40" type="search" v-model="query" :aria-label="graph.title + 'の絞り込み'" placeholder="名前で絞り込み">
+			<p class="score-sources-help" v-if="!current">{{ query ? '該当なし' : '集計対象を確認できませんでした。' }}</p>
+			<template v-else>
+				<div class="capture-chart-list">
+					<button type="button" v-for="row in visible.slice(0, limit)" :key="row.label" class="capture-source"
+						:aria-pressed="current.label === row.label" @click="selected = row.label">
+						<span>{{ row.label }}</span>
+						<span class="capture-bar"><i :style="{width: row.width + '%'}" :class="{negative: row.totalScore < 0}"></i></span>
+						<strong>{{ row.count ? format(row.totalScore) : '未確認' }}</strong>
+					</button>
+					<button v-if="visible.length > limit" type="button" class="text-accent" @click="limit += 40">さらに表示</button>
+				</div>
+				<h6>{{ current.label }}</h6>
+				<p class="score-sources-help" v-if="!current.options.length">{{ current.count ? '換算対象の効果なし' : '集計できるデータなし' }}</p>
+				<div v-else class="score-source-detail">
+					<ul>
+						<li v-for="(option, i) in current.options.slice(0, optionLimit)" :key="i">
+							<span><small>{{ option.origin }}</small>{{ option.name }}　{{ option.value.toLocaleString('ja-JP') }}</span>
+							<span>{{ option.status ? format(option.score) : '換算対象外' }}</span>
+						</li>
+					</ul>
+					<button v-if="current.options.length > optionLimit" type="button" class="text-accent" @click="optionLimit += 40">さらに表示</button>
+				</div>
+			</template>
+		</section>
+	</template>
 
 	<div id="app" class="app-layout">
 
@@ -133,12 +166,6 @@
 				<p>{{ t("追加ポイントは現在の取得状態から追加する数です。オートは固定したマスへの経路を優先し、残りをスコアに応じて配分します。固定マスは固定モードでクリックして設定・解除し、このブラウザに保存します。") }}</p>
 				<p>{{ t("覚醒石スコアは取得した石スロット数に応じて高い順に合計・オートへ反映します。未所持は0を入力します。スコアは覚醒タブ・換算方法ごとに保持し、ステータス変更後は再入力・再取り込みが必要です。") }}</p>
 				</section>
-				<section v-if="activeMainTab === 'imageScore'">
-				<h4 class="label-accent">{{ t("画像スコア化") }}</h4>
-				<p>{{ t('画像と下のプロンプトをChatGPTに渡し、返されたJSONを貼り付けてください。現在のステータス・敵・スキル設定で各効果を換算し、対象ごとの合計スコアを表示します。') }}</p>
-				<p>{{ t('％・最終のない効果は加算値として評価します。通常の最大・最小・クリダメは％表記でも加算です。スコアは既存ランキングと同じ各効果の換算値の合計です。') }}</p>
-				<p>{{ t('未対応・読取不能の効果は対象外と表示します。設定を変えるとスコアも再計算されます。') }}</p>
-				</section>
 				<section v-if="activeMainTab === 'zodiac'">
 				<h4 class="label-accent">{{ t("星座") }}</h4>
 				<p>{{ t("1マス取得時の上昇量を星座5,000P当たりに換算。前提マスの消費は含みません。幸運の上昇量は抽選確率を反映した平均値です。") }}</p>
@@ -171,11 +198,57 @@
 				</section>
 				</div>
 				</details>
+				<div v-if="sharing" class="capture-actions">
+					<strong>{{ previewName }}を表示中</strong>
+					<button type="button" @click="closeShare">元の入力に戻す</button>
+				</div>
+				<details v-if="activeMainTab === 'damage' || activeMainTab === 'breakdown'" class="details-container">
+					<summary class="details-summary">プリセット（{{ presets.length }}）</summary>
+					<div class="details-content">
+						<p>ステータス・分析明細・敵・スキル・換算設定をこのブラウザに保存します。</p>
+						<div class="json-import-actions preset-row">
+							<input type="text" v-model="presetName" placeholder="プリセット名（省略時は日時）" aria-label="プリセット名" maxlength="60">
+							<button type="button" @click="savePreset">現在の状態を保存</button>
+						</div>
+						<div v-if="presets.length" class="json-import-actions preset-row">
+							<select v-model="presetIndex" aria-label="保存済みプリセット">
+								<option v-for="(preset, index) in presets" :key="index" :value="index">{{ preset.name }}</option>
+							</select>
+							<button type="button" @click="loadPreset">呼び出す</button>
+							<button type="button" class="preset-remove" @click="removePreset">削除</button>
+						</div>
+						<p role="status">{{ presetMessage }}</p>
+					</div>
+				</details>
+				<details v-if="activeMainTab === 'damage' || activeMainTab === 'breakdown'" class="details-container"
+					:open="shareOpen" @toggle="shareOpen = $event.target.open">
+					<summary class="details-summary">データ共有</summary>
+					<div class="details-content json-import-panel character-share">
+						<div class="json-import-actions">
+							<button type="button" @click="exportShare('url')">共有URLをコピー</button>
+							<button type="button" @click="exportShare('tweet')">ツイートする</button>
+							<button type="button" @click="exportShare('json')">JSONをコピー</button>
+							<button type="button" @click="exportShare('file')">JSONをダウンロード</button>
+						</div>
+						<p>URLはステータスのみ。JSONは{{ captureRows ? '装備・図鑑などの分析明細も含みます。' : '現在のステータスのみです。' }}敵・スキルは受け取った人の設定を使います。</p>
+						<label for="share-input">共有データを読み込む</label>
+						<textarea id="share-input" v-model="shareInput" rows="3" spellcheck="false" placeholder="共有JSONまたは共有URLを貼り付け"></textarea>
+						<div class="json-import-actions">
+							<input type="file" accept="application/json,.json" aria-label="共有JSONファイル" @change="readShareFile">
+							<button type="button" @click="applyShare()" :disabled="!shareInput.trim()">反映</button>
+							<span role="status">{{ shareMessage }}</span>
+						</div>
+					</div>
+				</details>
 				<!-- ダメージ計算タブ -->
 				<div v-if="activeMainTab === 'damage'">
 
 
-		<div class="json-import-panel">
+		<div v-if="captureRows && !sharing" class="capture-actions">
+			<span>取得したステータスを表示中</span>
+			<button type="button" @click="restoreManualStats">連携をOFFにして手入力に戻す</button>
+		</div>
+		<div v-else-if="!sharing" class="json-import-panel">
 			<label for="json-input">{{ t("ステータスJSON") }}</label>
 
 			<textarea id="json-input" v-model="json入力" rows="7" spellcheck="false"
@@ -544,7 +617,7 @@
 									<!-- 攻撃_最大 -->
 									<div class="input-group">
 										<label>{{ t("攻撃最大") }}</label>
-										<input type="number" id="攻撃最大" v-model.lazy.number="inputs.stats['攻撃最大']"
+										<input type="number" id="攻撃最大" :readonly="!!captureRows" v-model.lazy.number="inputs.stats['攻撃最大']"
 											@blur="triggerCalculation">
 										<label>+</label>
 										<span>{{ Math.floor(base('攻撃最大')) }}</span>
@@ -553,7 +626,7 @@
 									<!-- 攻撃_最小 -->
 									<div class="input-group">
 										<label>{{ t("攻撃最小") }}</label>
-										<input type="number" id="攻撃最小" v-model.lazy.number="inputs.stats['攻撃最小']"
+										<input type="number" id="攻撃最小" :readonly="!!captureRows" v-model.lazy.number="inputs.stats['攻撃最小']"
 											@blur="triggerCalculation">
 										<label>+</label>
 										<span>{{ Math.floor(base('攻撃最小')) }}</span>
@@ -561,25 +634,25 @@
 									</div>
 									<!-- 攻撃_乗算 -->
 									<label>%</label>
-									<input type="number" id="攻撃_乗算" v-model.lazy.number="inputs.stats['攻撃_乗算']"
+									<input type="number" id="攻撃_乗算" :readonly="!!captureRows" v-model.lazy.number="inputs.stats['攻撃_乗算']"
 										@blur="triggerCalculation">
 							<span>({{ incr('攻撃_乗算') }})</span>
 								</div>
 
 								<div class="input-group" v-else-if="stat === 'CT減少'">
 									<label for="CT減少">{{ t("CT減少") }}</label>
-									<input type="number" id="CT減少" min="0" max="100" step="0.1" v-model.number="inputs.stats.CT減少">
+									<input type="number" id="CT減少" min="0" max="100" step="0.1" :readonly="!!captureRows" v-model.number="inputs.stats.CT減少">
 									<span>%</span>
 								</div>
 								<div class="input-group" v-else>
 									<label>{{ t(label(stat)) }}</label>
-									<input type="number" :id="stat" v-model.lazy.number="inputs.stats[stat]" @blur="triggerCalculation">
+									<input type="number" :id="stat" :readonly="!!captureRows" v-model.lazy.number="inputs.stats[stat]" @blur="triggerCalculation">
 									<template v-if="hasMultiplier(stat)">
 										<label>+</label>
 										<span>{{ Math.floor(base(stat)) }}</span>
 								<span>({{ incr(stat) }})</span>
 										<label>{{ t(label(mulKey(stat))) }}</label>
-										<input type="number" :id="mulKey(stat)" v-model.lazy.number="inputs.stats[mulKey(stat)]"
+										<input type="number" :id="mulKey(stat)" :readonly="!!captureRows" v-model.lazy.number="inputs.stats[mulKey(stat)]"
 											@blur="triggerCalculation">
 								<span>({{ incr(mulKey(stat)) }})</span>
 									</template>
@@ -592,90 +665,71 @@
 					</div>
 				</div>
 
-				<!-- 換算表タブ -->
-				<section v-else-if="activeMainTab === 'imageScore'">
-					<h3 class="section-header">{{ t('画像スコア化') }}</h3>
-					<div class="json-import-panel">
-						<div class="json-prompt-copy-row">
-							<label for="image-score-prompt">{{ t('コピーするプロンプト') }}</label>
-							<button type="button" @click="copyImageScorePrompt">{{ t('プロンプトをコピー') }}</button>
-							<span role="status">{{ t(imageScoreCopyMessage) }}</span>
-						</div>
-						<textarea id="image-score-prompt" readonly spellcheck="false" rows="9" :value="imageScorePrompt"></textarea>
-						<label for="image-score-input">{{ t('スコアJSON') }}</label>
-						<textarea id="image-score-input" v-model="imageScoreInput" rows="9" spellcheck="false" placeholder='{"items":[{"name":"装備名","options":[{"name":"筋力 +100","status":"筋力","value":100}]}]}'></textarea>
-						<p v-if="imageScoreResult.error" role="alert" class="text-danger">{{ t(imageScoreResult.error) }}</p>
-					</div>
-					<div class="filter-group my-3">
-						<label for="image-score-method">{{ t('換算方法') }}</label>
-						<select id="image-score-method" v-model="換算方法">
-							<option v-for="method in ['増加ダメ', 'クリダメ換算', '筋魔換算', '戦闘力換算']" :key="method" :value="method">{{ t(method) }}</option>
+				<section v-else-if="activeMainTab === 'breakdown'" class="score-sources">
+					<header class="score-sources-header">
+						<div><span class="score-sources-eyebrow">STATUS ANALYSIS</span><h3>ステータス分析</h3></div>
+						<select aria-label="換算方法" v-model="換算方法">
+							<option v-for="method in ['増加ダメ', 'クリダメ換算', '筋魔換算', '戦闘力換算']" :key="method">{{ method }}</option>
 						</select>
+					</header>
+					<div v-if="!sharing" class="capture-actions">
+						<label v-if="captureSupported" class="capture-switch">
+							<input type="checkbox" role="switch" :checked="captureEnabled" @change="setCaptureEnabled($event.target.checked)">
+							ツール連携 {{ captureEnabled ? 'ON' : 'OFF' }}
+						</label>
+						<span v-if="captureConnection" role="status">{{ captureConnection }}</span>
+						<a class="capture-download" href="./status-capture/LataleStatusCapture.exe" download>取得ツールをダウンロード（Windows）</a>
 					</div>
-					<div v-for="item in imageScoreResult.data" :key="item.id" class="mb-4">
-						<h4 class="label-accent">{{ item.label }} — {{ t('合計スコア: {0}', [formatRankingDamage(item.totalScore)]) }}</h4>
-						<div class="table-wrapper"><table class="data-table">
-							<thead><tr><th>{{ t('効果') }}</th><th>{{ t('入力値') }}</th><th>{{ t('スコア') }}</th></tr></thead>
-							<tbody><tr v-for="(option, index) in item.options" :key="index">
-								<td>{{ option.name }}</td><td>{{ option.value ?? '—' }}</td>
-								<td>{{ option.excluded ? t('対象外') : formatRankingDamage(option.score) }}</td>
-							</tr></tbody>
-						</table></div>
-						<div class="score-source-apply">
-							<label :for="'score-source-' + item.id">{{ t('内訳の登録先') }}</label>
-							<select :id="'score-source-' + item.id" v-model="sourceTargets[item.id]">
-								<option :value="undefined" disabled>{{ t('項目を選択') }}</option>
-								<optgroup v-for="group in sourceGroups" :key="group.label" :label="t(group.label)">
-									<option v-for="name in group.names" :key="name" :value="name">{{ sourceSaved[name] ? '✓ ' : '' }}{{ t(name) }}</option>
-								</optgroup>
-							</select>
-							<button type="button" :disabled="!sourceTargets[item.id]" @click="applyScoreSource(item)">{{ t(sourceSaved[sourceTargets[item.id]] ? '置き換えて反映' : '内訳に反映') }}</button>
-							<button v-if="sourceSaved[sourceTargets[item.id]]" type="button" @click="applyScoreSource(item, true)">{{ t('この項目に追加') }}</button>
-						</div>
-					</div>
-					<section class="score-sources" aria-labelledby="score-sources-title">
-						<header class="score-sources-header">
-							<div><span class="score-sources-eyebrow">SCORE BREAKDOWN</span><h3 id="score-sources-title">{{ t('キャラクターのスコア内訳') }}</h3></div>
-							<span class="score-sources-count">{{ sourceSummary.count }} / {{ sourceSummary.rows.length }} {{ t('登録済み') }}</span>
-						</header>
-						<p class="score-sources-help">{{ t('結果の登録先を選んで反映すると、項目ごとのステータスとスコアを保存します。複数の画像に分かれた効果は「この項目に追加」でまとめられます。') }}</p>
-						<p class="score-sources-help">{{ t('同じ効果の二重登録に注意してください。装備に含まれる覚醒・エンチャントや、覚醒に含まれる覚醒石は別項目へ重複登録しないでください。') }}</p>
-						<p v-if="sourceMessage" role="status">{{ sourceMessage }}</p>
-						<p v-if="sourceSummary.invalid" role="alert" class="text-danger">{{ t('現在のステータス・スキル設定ではスコアを計算できません') }}</p>
+					<p v-if="sharing && !captureRows" class="score-sources-empty">この共有データには分析明細がありません。</p>
+					<details v-if="!sharing" class="capture-guide" :open="!captureRows">
+						<summary>取得ツールの使い方</summary>
+						<ol>
+							<li>Windowsに<a href="https://npcap.com/#download" target="_blank" rel="noopener noreferrer">Npcap</a>をインストールし、取得ツールを起動します。</li>
+							<li>このページの「ツール連携」をONにします。ブラウザでローカルネットワークへのアクセスを求められたら許可してください。</li>
+							<li>ゲームに入ってからツールの「取得開始」を押します。「取得中」と表示されたらキャラクター選択に戻り、同じチャンネルに再入場します。</li>
+						</ol>
+						<p>ツールを起動したままにしておけば、後から連携をONにしても最新の結果を読み込めます。ツールを閉じても、このページを再読み込みするまで結果は残ります。</p>
+					</details>
+					<template v-if="captureRows">
+						<p v-if="captureScores.invalid" role="alert" class="text-danger">{{ t('現在のステータス・スキル設定ではスコアを計算できません') }}</p>
+						<p v-else-if="!captureScores.slices.length" class="score-sources-empty">正のスコアがありません。ダメージ計算の敵・スキル設定を確認してください。</p>
 						<div class="score-sources-overview">
-							<div class="score-sources-chart" :style="{ background: sourceSummary.background }" role="img" :aria-label="t('登録済みスコアの構成比。項目別の数値は隣の一覧に表示しています。')">
-								<div class="score-sources-chart-center"><span>{{ t('合計スコア') }}</span><strong>{{ sourceSummary.invalid ? '—' : formatRankingDamage(sourceSummary.total) }}</strong><small>{{ t(換算方法) }}</small></div>
+							<div class="score-sources-chart" :style="{ background: captureScores.background }" role="img"
+								:aria-label="'取得分の合計スコア ' + (captureScores.invalid ? '—' : formatRankingDamage(captureScores.total)) + '（' + 換算方法 + '）'">
+								<div class="score-sources-chart-center">
+									<span>取得分の合計スコア</span>
+									<strong>{{ captureScores.invalid ? '—' : formatRankingDamage(captureScores.total) }}</strong>
+									<small>{{ captureScores.count }}要素 · {{ 換算方法 }}</small>
+								</div>
 							</div>
-							<div class="score-sources-legend">
-								<p v-if="!sourceSummary.slices.length" class="score-sources-empty">{{ t(sourceSummary.count ? '正のスコアが計算されると円グラフを表示します。' : 'まずは1項目、結果を反映してみましょう。登録するたびに内訳が見えてきます。') }}</p>
-								<div v-for="row in sourceSummary.slices" :key="row.name" class="score-sources-legend-row">
-									<span class="score-sources-dot" :style="{ background: row.color }"></span><span>{{ t(row.name) }}</span><strong>{{ row.percent.toFixed(1) }}%</strong><span>{{ formatRankingDamage(row.score) }}</span>
+							<div>
+								<p class="score-sources-help">正のスコアに占める割合 · 要素を選ぶと下に詳細を表示</p>
+								<div class="score-sources-legend">
+									<button v-for="item in captureScores.rows" :key="item.id" type="button" class="capture-source"
+										:aria-pressed="captureDetail.id === item.id" @click="captureSelected = item.id">
+										<span><i class="score-sources-dot" :style="{background: item.color}"></i> {{ item.label }}</span>
+										<span class="capture-bar"><i :style="{width: (item.percent || 0) + '%', background: item.color}"></i></span>
+										<span>{{ (item.percent || 0).toFixed(1) }}%</span>
+										<strong>{{ item.registered ? formatRankingDamage(item.totalScore) : '未確認' }}</strong>
+									</button>
 								</div>
 							</div>
 						</div>
-						<p class="score-sources-help">{{ t('円グラフは登録済みの正のスコアの構成比です。未登録・対象外の効果は含まず、実際の総ダメージへの寄与率ではありません。設定や換算方法を変えると再計算します。') }}</p>
-						<p v-if="sourceSummary.hasNegative" class="score-sources-help">{{ t('負のスコアは合計と項目一覧に含め、円グラフからは除外しています。') }}</p>
-						<p class="score-sources-help">{{ t('登録内容はこのブラウザに自動保存します。未登録は0ではなく、未集計として扱います。') }}</p>
-						<div v-for="group in sourceGroups" :key="group.label" class="score-sources-group">
-							<h4>{{ t(group.label) }}</h4>
-							<div class="score-sources-grid">
-								<template v-for="row in sourceSummary.rows" :key="row.name">
-									<details v-if="group.names.includes(row.name)" class="score-source-card" :class="{ 'is-registered': row.registered }">
-										<summary><span class="score-sources-dot" :style="{ background: row.registered ? row.color : '#5D6A85' }"></span><span>{{ t(row.name) }}</span><strong>{{ row.registered ? (row.score === null ? '—' : formatRankingDamage(row.score)) : t('未登録') }}</strong></summary>
-										<div class="score-source-detail">
-											<p v-if="!row.registered">{{ t('画像の読み取り結果から、この項目を選んで反映してください。') }}</p>
-											<div v-for="(entry, index) in row.items" :key="index">
-												<h5>{{ entry.label }}</h5>
-												<ul><li v-for="(option, optionIndex) in entry.options" :key="optionIndex"><span>{{ option.name }}</span><span>{{ option.excluded ? t('対象外') : formatRankingDamage(option.score) }}</span></li></ul>
-											</div>
-											<button v-if="row.registered" type="button" @click="removeScoreSource(row.name)">{{ t('登録を解除') }}</button>
-										</div>
-									</details>
-								</template>
+						<template v-if="captureDetail">
+							<h4 class="label-accent">{{ captureDetail.label }}　{{ captureDetail.registered ? formatRankingDamage(captureDetail.totalScore) : '未確認' }}</h4>
+							<div v-if="captureCharts" class="capture-charts">
+								<capture-chart v-for="graph in captureCharts.graphs" :key="captureDetail.id + graph.title" :graph="graph" :format="formatRankingDamage"></capture-chart>
 							</div>
-						</div>
-					</section>
+							<p class="score-sources-help">ステータスと取得量 ／ 換算スコア（絶対値の大きい順）</p>
+							<div class="capture-source" v-for="option in captureDetail.options" :key="option.name || option.status">
+								<span>{{ option.name || option.status.replace('_乗算', '%') }}　{{ option.value.toLocaleString('ja-JP') }}</span>
+								<span class="capture-bar"><i :style="{width: option.width + '%'}" :class="{negative: option.score < 0}"></i></span>
+								<strong>{{ option.status ? formatRankingDamage(option.score) : '換算対象外' }}</strong>
+							</div>
+						</template>
+					</template>
 				</section>
+				<!-- 換算表タブ -->
 				<div v-else>
 					<h3 v-if="!isSetSimulation" class="section-header">
 						{{ t(tabLabels[activeMainTab]) + ' ' + t('ランキング') }}
@@ -974,7 +1028,7 @@
 	<!-- メインアプリケーション -->
 	<script src="js/i18n-ko.js?v=20261004-memorial"></script>
 	<script src="js/i18n.js?v=20261002-i18n-2"></script>
-	<script src="bundle.min.js?v=20261004-memorial"></script>
+	<script src="bundle.min.js?v=20261215-share"></script>
 </body>
 
 </html>
