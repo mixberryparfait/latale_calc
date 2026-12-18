@@ -498,45 +498,45 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 500
   },
   {
-    "name": "一般モンスター追加ダメージ (+)Ⅰ",
+    "name": "一般モンスター追加ダメージ(+)Ⅰ",
     "position": 4,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "一般追加ダメ",
-    "status_value1": 25,
+    "status_value1": 40,
     "status_type2": "",
     "status_value2": 0,
     "max_level": 500
   },
   {
-    "name": "一般モンスター追加ダメージ (+)Ⅱ",
+    "name": "一般モンスター追加ダメージ(+)Ⅱ",
     "position": 4,
     "base_cost": 2,
     "cost_per_level": 0,
     "status_type1": "一般追加ダメ",
-    "status_value1": 30,
+    "status_value1": 45,
     "status_type2": "",
     "status_value2": 0,
     "max_level": 500
   },
   {
-    "name": "ボスモンスター追加ダメージ (+)Ⅰ",
+    "name": "ボスモンスター追加ダメージ(+)Ⅰ",
     "position": 4,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "ボス追加ダメ",
-    "status_value1": 25,
+    "status_value1": 40,
     "status_type2": "",
     "status_value2": 0,
     "max_level": 500
   },
   {
-    "name": "ボスモンスター追加ダメージ (+)Ⅱ",
+    "name": "ボスモンスター追加ダメージ(+)Ⅱ",
     "position": 4,
     "base_cost": 2,
     "cost_per_level": 0,
     "status_type1": "ボス追加ダメ",
-    "status_value1": 30,
+    "status_value1": 45,
     "status_type2": "",
     "status_value2": 0,
     "max_level": 500
@@ -610,8 +610,8 @@ const TRANSCEND_SKILLS_DATA = [
   {
     "name": "貫通力",
     "position": 4,
-    "base_cost": 1,
-    "cost_per_level": 1,
+    "base_cost": 3,
+    "cost_per_level": 0,
     "status_type1": "貫通",
     "status_value1": 1,
     "status_type2": "",
@@ -641,62 +641,62 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 30
   },
   {
-    "name": "筋力、魔法力-\nダメージ減少(+)+",
+    "name": "筋力、魔法力 -\nダメージ減少( +) +",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "筋力魔力",
-    "status_value1": -100,
+    "status_value1": -50,
     "status_type2": "ダメ減",
     "status_value2": 20,
     "max_level": 100
   },
   {
-    "name": "幸運 -\n体力+",
+    "name": "幸運 -\n体力 +",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "幸運",
     "status_value1": -100,
     "status_type2": "体力",
-    "status_value2": 50,
+    "status_value2": 75,
     "max_level": 100
   },
   {
-    "name": "体力 -\n筋力、魔法力+",
+    "name": "体力 -\n筋力、魔法力 +",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "体力",
-    "status_value1": -50,
+    "status_value1": -25,
     "status_type2": "筋力魔力",
     "status_value2": 100,
     "max_level": 100
   },
   {
-    "name": "命中率 -\n貫通力+",
+    "name": "貫通力 -\n命中率 +",
     "position": 5,
     "base_cost": 4,
     "cost_per_level": 0,
-    "status_type1": "命中率",
-    "status_value1": -5,
-    "status_type2": "貫通",
+    "status_type1": "貫通",
+    "status_value1": -3,
+    "status_type2": "命中率",
     "status_value2": 2,
     "max_level": 10
   },
   {
-    "name": "防御力 -\n追加ダメージ+",
+    "name": "防御力 -\n追加ダメージ +",
     "position": 5,
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "防御",
-    "status_value1": -100,
+    "status_value1": -80,
     "status_type2": "追加ダメ",
-    "status_value2": 100,
+    "status_value2": 120,
     "max_level": 200
   },
   {
-    "name": "防御/抵抗力 -\n武器属性力+",
+    "name": "防御/抵抗力 -\n武器属性力 +",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
@@ -704,37 +704,37 @@ const TRANSCEND_SKILLS_DATA = [
     "status_value1": -100,
     "status_type2": "武器属性",
     "status_value2": 2,
-    "max_level": 50
+    "max_level": 60
   },
   {
-    "name": "抵抗力 -\n筋力、魔法力+",
+    "name": "抵抗力 -\n筋力、魔法力 +",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
     "status_type1": "抵抗",
-    "status_value1": -100,
+    "status_value1": -80,
     "status_type2": "筋力魔力",
-    "status_value2": 250,
+    "status_value2": 300,
     "max_level": 40
   },
   {
-    "name": "全ステータス-\n最大HP+",
+    "name": "筋力、魔法力 -\n最大HP +",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
-    "status_type1": "全ステ",
-    "status_value1": -20,
+    "status_type1": "筋力魔力",
+    "status_value1": -15,
     "status_type2": "HP",
     "status_value2": 1000,
-    "max_level": 40
+    "max_level": 50
   },
   {
-    "name": "移動速度 -\n武器属性力(%)+",
+    "name": "移動速度 -\n武器属性力(%) +",
     "position": 5,
     "base_cost": 2,
     "cost_per_level": 0,
     "status_type1": "移動",
-    "status_value1": -10,
+    "status_value1": -7,
     "status_type2": "武器属性_乗算",
     "status_value2": 1,
     "max_level": 10
@@ -751,31 +751,31 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 15
   },
   {
-    "name": "最大HP-\n最小ダメージ+",
+    "name": "最大HP -\n最小ダメージ +",
     "position": 5,
-    "base_cost": 3,
+    "base_cost": 2,
     "cost_per_level": 0,
     "status_type1": "HP",
-    "status_value1": -300,
+    "status_value1": -500,
     "status_type2": "最小",
-    "status_value2": 1,
-    "max_level": 100
+    "status_value2": 2,
+    "max_level": 50
   },
   {
-    "name": "最大HP(%) -\n最大ダメージ+",
+    "name": "最大HP(%) -\n最大ダメージ +",
     "position": 5,
     "base_cost": 3,
     "cost_per_level": 0,
     "status_type1": "HP_乗算",
     "status_value1": -1,
     "status_type2": "最大",
-    "status_value2": 3,
-    "max_level": 15
+    "status_value2": 5,
+    "max_level": 10
   },
   {
-    "name": "ダメージ減少(%) -\nクリティカルダメージ+",
+    "name": "ダメージ減少(%) -\nクリティカルダメージ +",
     "position": 5,
-    "base_cost": 5,
+    "base_cost": 4,
     "cost_per_level": 0,
     "status_type1": "ダメ減%",
     "status_value1": -1,
@@ -784,9 +784,9 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 10
   },
   {
-    "name": "一般モンスター支配力-\n最小ダメージ+",
+    "name": "一般モンスター支配力 -\n最小ダメージ +",
     "position": 5,
-    "base_cost": 5,
+    "base_cost": 4,
     "cost_per_level": 0,
     "status_type1": "一般支配",
     "status_value1": -1,
@@ -795,9 +795,9 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 30
   },
   {
-    "name": "ボスモンスター支配力-\n最大ダメージ+",
+    "name": "ボスモンスター支配力 -\n最大ダメージ +",
     "position": 5,
-    "base_cost": 5,
+    "base_cost": 4,
     "cost_per_level": 0,
     "status_type1": "ボス支配",
     "status_value1": -1,
@@ -806,59 +806,59 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 30
   },
   {
-    "name": "武器属性力(+)",
+    "name": "追加ダメージ -\n武器属性力 +",
     "position": 5,
     "base_cost": 3,
     "cost_per_level": 0,
-    "status_type1": "武器属性",
-    "status_value1": 1,
-    "status_type2": "",
-    "status_value2": 0,
-    "max_level": 30
+    "status_type1": "追加ダメ",
+    "status_value1": -500,
+    "status_type2": "武器属性",
+    "status_value2": 2,
+    "max_level": 20
   },
   {
-    "name": "全ステータス(+)",
+    "name": "最小ダメージ -\nバックアタックダメージ +",
     "position": 5,
     "base_cost": 3,
-    "cost_per_level": 0,
-    "status_type1": "全ステ",
-    "status_value1": 100,
-    "status_type2": "",
-    "status_value2": 0,
-    "max_level": 30
-  },
-  {
-    "name": "最小ダメージ",
-    "position": 5,
-    "base_cost": 5,
     "cost_per_level": 0,
     "status_type1": "最小",
-    "status_value1": 1,
-    "status_type2": "",
-    "status_value2": 0,
-    "max_level": 30
+    "status_value1": -1,
+    "status_type2": "BA",
+    "status_value2": 3,
+    "max_level": 20
   },
   {
-    "name": "最大ダメージ",
+    "name": "一般モンスター追加ダメージ -\n近距離ダメージ +",
     "position": 5,
-    "base_cost": 5,
+    "base_cost": 4,
     "cost_per_level": 0,
-    "status_type1": "最大",
-    "status_value1": 1,
-    "status_type2": "",
-    "status_value2": 0,
-    "max_level": 30
+    "status_type1": "一般追加ダメ",
+    "status_value1": -1200,
+    "status_type2": "近距離ダメ",
+    "status_value2": 2,
+    "max_level": 20
   },
   {
-    "name": "クリティカルダメージ",
+    "name": "ボスモンスター追加ダメージ -\n状態異常ダメージ +",
     "position": 5,
-    "base_cost": 5,
+    "base_cost": 4,
     "cost_per_level": 0,
-    "status_type1": "クリダメ",
-    "status_value1": 1,
-    "status_type2": "",
-    "status_value2": 0,
-    "max_level": 30
+    "status_type1": "ボス追加ダメ",
+    "status_value1": -1200,
+    "status_type2": "状態異常ダメージ",
+    "status_value2": 2,
+    "max_level": 20
+  },
+  {
+    "name": "クリティカル確率 -\nクリティカルダメージ +",
+    "position": 5,
+    "base_cost": 4,
+    "cost_per_level": 0,
+    "status_type1": "クリ率",
+    "status_value1": -2,
+    "status_type2": "クリダメ",
+    "status_value2": 3,
+    "max_level": 20
   },
   {
     "name": "最大HP(%)",
@@ -899,10 +899,10 @@ const TRANSCEND_SKILLS_DATA = [
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "全ステ%",
-    "status_value1": 1,
+    "status_value1": 2,
     "status_type2": "",
     "status_value2": 0,
-    "max_level": 10
+    "max_level": 5
   },
   {
     "name": "武器属性力(%)",
@@ -910,10 +910,10 @@ const TRANSCEND_SKILLS_DATA = [
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "武器属性_乗算",
-    "status_value1": 1,
+    "status_value1": 2,
     "status_type2": "",
     "status_value2": 0,
-    "max_level": 10
+    "max_level": 5
   },
   {
     "name": "一般モンスター支配力",
@@ -921,10 +921,10 @@ const TRANSCEND_SKILLS_DATA = [
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "一般支配",
-    "status_value1": 0.2,
+    "status_value1": 0.4,
     "status_type2": "",
     "status_value2": 0,
-    "max_level": 10
+    "max_level": 5
   },
   {
     "name": "ボスモンスター支配力",
@@ -932,15 +932,15 @@ const TRANSCEND_SKILLS_DATA = [
     "base_cost": 1,
     "cost_per_level": 0,
     "status_type1": "ボス支配",
-    "status_value1": 0.2,
+    "status_value1": 0.4,
     "status_type2": "",
     "status_value2": 0,
-    "max_level": 10
+    "max_level": 5
   },
   {
     "name": "最終最小ダメージ",
     "position": 6,
-    "base_cost": 2,
+    "base_cost": 1,
     "cost_per_level": 1,
     "status_type1": "最小_乗算",
     "status_value1": 1,
@@ -951,7 +951,7 @@ const TRANSCEND_SKILLS_DATA = [
   {
     "name": "最終最大ダメージ",
     "position": 6,
-    "base_cost": 2,
+    "base_cost": 1,
     "cost_per_level": 1,
     "status_type1": "最大_乗算",
     "status_value1": 1,
@@ -962,7 +962,7 @@ const TRANSCEND_SKILLS_DATA = [
   {
     "name": "最終クリティカルダメージ",
     "position": 6,
-    "base_cost": 2,
+    "base_cost": 1,
     "cost_per_level": 1,
     "status_type1": "クリダメ_乗算",
     "status_value1": 1,
@@ -971,9 +971,9 @@ const TRANSCEND_SKILLS_DATA = [
     "max_level": 5
   },
   {
-    "name": "筋力/魔法力効率",
+    "name": "筋力、魔法力効率",
     "position": 6,
-    "base_cost": 2,
+    "base_cost": 1,
     "cost_per_level": 1,
     "status_type1": "効率",
     "status_value1": 2,
@@ -984,8 +984,8 @@ const TRANSCEND_SKILLS_DATA = [
   {
     "name": "スキルターゲット数",
     "position": 6,
-    "base_cost": 3,
-    "cost_per_level": 3,
+    "base_cost": 2,
+    "cost_per_level": 2,
     "status_type1": "タゲ数",
     "status_value1": 1,
     "status_type2": "",
@@ -1042,6 +1042,17 @@ const TRANSCEND_SKILLS_DATA = [
     "base_cost": 2,
     "cost_per_level": 1,
     "status_type1": "クリダメ",
+    "status_value1": 10,
+    "status_type2": "",
+    "status_value2": 0,
+    "max_level": 3
+  },
+  {
+    "name": "命中率",
+    "position": 6,
+    "base_cost": 2,
+    "cost_per_level": 1,
+    "status_type1": "命中率",
     "status_value1": 10,
     "status_type2": "",
     "status_value2": 0,

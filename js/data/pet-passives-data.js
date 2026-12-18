@@ -692,8 +692,8 @@ const PET_PASSIVES_DATA = [
   },
   {
     "name": "ヨミ",
-    "category": "超人ポイントA",
-    "status_type1": "超人P",
+    "category": "移動速度C",
+    "status_type1": "移動",
     "status_value1": 50,
     "status_type2": "",
     "status_value2": 0
@@ -953,6 +953,14 @@ const PET_PASSIVES_DATA = [
     "status_value1": 50,
     "status_type2": "ダンジョンP上限",
     "status_value2": 50
+  },
+  {
+    "name": "パーティージュエリン",
+    "category": "近距離ダメージA",
+    "status_type1": "近距離ダメ",
+    "status_value1": 100,
+    "status_type2": "",
+    "status_value2": 0
   },
   {
     "name": "ｽｰﾊﾟｰｽﾁｭﾜｰﾄ",

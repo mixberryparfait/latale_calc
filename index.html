@@ -176,7 +176,7 @@
 				<p>{{ t("スコアは現在の設定に対する換算値です。スキルLvは設定中のスキルを評価し、換算未対応の効果は「未評価」と表示します。") }}</p>
 				<p v-if="memorialMode === 'normal'">{{ t("通常OPは1枠単体の出現候補です。他の枠との重複による代替は考慮せず、平均値スコアに出現確率は掛けていません。") }}</p>
 				<template v-else>
-				<p>{{ t("OP数は1個30%・2個30%・3個30%・4個10%。各OPの範囲内は等確率です。上位10セットを表示し、未評価の効果は合計スコアに含めません。") }}</p>
+				<p>{{ t("OP数は2個60%・3個30%・4個10%。各OPの範囲内は等確率です。上位10セットを表示し、未評価の効果は合計スコアに含めません。") }}</p>
 				<p>{{ t("通常のOPは重複可。重複チェック対象の効果を同じセット内で再度引いた場合は、代替OPに置き換えます。") }}</p>
 				</template>
 				</section>
@@ -222,17 +222,30 @@
 				</details>
 				<details v-if="activeMainTab === 'damage' || activeMainTab === 'breakdown'" class="details-container"
 					:open="shareOpen" @toggle="shareOpen = $event.target.open">
-					<summary class="details-summary">データ共有</summary>
-					<div class="details-content json-import-panel character-share">
+					<summary class="details-summary">{{ activeMainTab === 'damage' ? 'ダメージ計算の入力値を共有（URL）' : 'ステータス分析を共有（URL・JSON）' }}</summary>
+					<div v-if="activeMainTab === 'damage'" class="details-content json-import-panel character-share">
+						<p>攻撃タイプ・レベル・ステータスを共有します。分析明細は含みません。敵とスキルは受け取った人の設定を使います。</p>
 						<div class="json-import-actions">
 							<button type="button" @click="exportShare('url')">共有URLをコピー</button>
 							<button type="button" @click="exportShare('tweet')">ツイートする</button>
+						</div>
+						<label for="share-url">共有URLを読み込む</label>
+						<textarea id="share-url" v-model="urlInput" rows="2" spellcheck="false" placeholder="共有URLを貼り付け"></textarea>
+						<div class="json-import-actions">
+							<button type="button" @click="applyShare(urlInput)" :disabled="!urlInput.trim()">反映</button>
+							<span role="status">{{ urlMessage }}</span>
+						</div>
+					</div>
+					<div v-else class="details-content json-import-panel character-share">
+						<p>{{ captureRows ? 'ステータスと装備・図鑑などの分析明細を共有します。' : '分析明細がないため、現在のステータスだけを出力します。' }}敵とスキルは受け取った人の設定を使います。</p>
+						<p v-if="captureRows">{{ localShare ? '分析の共有URLはこのPCでの確認用です。' : '共有URLを作成すると、分析明細を含むデータをCloudflareに期限なしで保存します。リンクを知っている人は誰でも閲覧できます。' }}</p>
+						<div class="json-import-actions">
+							<button v-if="captureRows" type="button" @click="exportShare('analysis')">分析の共有URLをコピー</button>
 							<button type="button" @click="exportShare('json')">JSONをコピー</button>
 							<button type="button" @click="exportShare('file')">JSONをダウンロード</button>
 						</div>
-						<p>URLはステータスのみ。JSONは{{ captureRows ? '装備・図鑑などの分析明細も含みます。' : '現在のステータスのみです。' }}敵・スキルは受け取った人の設定を使います。</p>
-						<label for="share-input">共有データを読み込む</label>
-						<textarea id="share-input" v-model="shareInput" rows="3" spellcheck="false" placeholder="共有JSONまたは共有URLを貼り付け"></textarea>
+						<label for="share-input">共有URLまたはJSONを読み込む</label>
+						<textarea id="share-input" v-model="shareInput" rows="3" spellcheck="false" placeholder="共有URLまたはJSONを貼り付け"></textarea>
 						<div class="json-import-actions">
 							<input type="file" accept="application/json,.json" aria-label="共有JSONファイル" @change="readShareFile">
 							<button type="button" @click="applyShare()" :disabled="!shareInput.trim()">反映</button>
@@ -680,7 +693,7 @@
 						<span v-if="captureConnection" role="status">{{ captureConnection }}</span>
 						<a class="capture-download" href="./status-capture/LataleStatusCapture.exe" download>取得ツールをダウンロード（Windows）</a>
 					</div>
-					<p v-if="sharing && !captureRows" class="score-sources-empty">この共有データには分析明細がありません。</p>
+					<p v-if="sharing && !captureRows" class="score-sources-empty">入力値は「ダメージ計算」で確認できます。分析グラフを見るには、分析の共有URLまたは明細を含むJSONを読み込んでください。</p>
 					<details v-if="!sharing" class="capture-guide" :open="!captureRows">
 						<summary>取得ツールの使い方</summary>
 						<ol>
@@ -1028,7 +1041,7 @@
 	<!-- メインアプリケーション -->
 	<script src="js/i18n-ko.js?v=20261004-memorial"></script>
 	<script src="js/i18n.js?v=20261002-i18n-2"></script>
-	<script src="bundle.min.js?v=20261215-share"></script>
+	<script src="bundle.min.js?v=20261215-share-tabs"></script>
 </body>
 
 </html>
