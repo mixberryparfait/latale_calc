@@ -695,13 +695,30 @@
 					</div>
 					<p v-if="sharing && !captureRows" class="score-sources-empty">入力値は「ダメージ計算」で確認できます。分析グラフを見るには、分析の共有URLまたは明細を含むJSONを読み込んでください。</p>
 					<details v-if="!sharing" class="capture-guide" :open="!captureRows">
-						<summary>取得ツールの使い方</summary>
+						<summary>取得ツールの初期設定と使い方（Windows）</summary>
+						<p><strong>取得の仕組みとご利用について</strong><br>
+							このツールは、Windows向けのネットワークモニタリングツール「<strong>Npcap</strong>」でコピーされたゲーム通信を読み取って、ステータスやオークションの検索結果を表示します。<br>
+							<strong>ゲームクライアントの動作や通信には直接干渉しませんが、</strong>ご利用はご自身の判断と責任でお願いします。
+						</p>
+						<strong>初回のみ ｜ ゲームを遊ぶPCにNpcapを入れる</strong>
 						<ol>
-							<li>Windowsに<a href="https://npcap.com/#download" target="_blank" rel="noopener noreferrer">Npcap</a>をインストールし、取得ツールを起動します。</li>
-							<li>ツールの「計算機を開く」を押すか、このページの「ツール連携」をONにします。保存記録があれば再入場前でも表示できます。ブラウザでローカルネットワークへのアクセスを求められたら許可してください。</li>
-							<li>ツールを起動すると自動で取得を開始します。「取得中」と表示されたらキャラクター選択に戻り、同じチャンネルに再入場します。</li>
+							<li><a href="https://npcap.com/#download" target="_blank" rel="noopener noreferrer">Npcap公式サイト</a>からWindows版をダウンロードしてインストーラーを起動します。
+								<img src="./img/download.png" width="934" height="335" alt="Npcapのダウンロード画面の例。ピンクの枠がWindows向けインストーラーです。" loading="lazy" style="display: block; max-width: 100%; height: auto; margin: 0.5rem 0 1rem;">
+							</li>
+							<li>画像と同じように、チェックを上から <strong>ON・OFF・ON</strong> にして「Install」を押します。最初から一番下だけにチェックが入っている場合は、ピンク枠の一番上にチェックを追加します。
+								<img src="./img/install.png" width="583" height="447" alt="Installation Optionsで管理者限定とWinPcap互換モードにチェックを入れ、中央の無線モニターモードは外した状態。" loading="lazy" style="display: block; max-width: 100%; height: auto; margin: 0.5rem 0;">
+								一番上はNpcapの使用を管理者に限定する設定です。Wi-Fiで遊ぶ場合も、真ん中のチェックは不要です。
+							</li>
 						</ol>
-						<p>ツールを起動したままにしておけば、後から連携をONにしても最新の結果を読み込めます。ツールを閉じても、このページを再読み込みするまで結果は残ります。</p>
+						<strong>取得ツールを起動してステータスを確認する</strong>
+						<ol>
+							<li>初めて使う場合は、上の「取得ツールをダウンロード（Windows）」から <strong>LataleStatusCapture.exe</strong> を保存します。次回からはこのファイルを使います。</li>
+							<li>ゲームにログインしてキャラクターを選び、ゲーム内に入ったら <strong>LataleStatusCapture.exe</strong> を開きます。自動で取得が始まります。Npcapの管理者権限の確認が出たら、発行元を確認して許可してください。</li>
+							<li><strong>ツール上部に「取得中」と出てから、キャラクター選択に戻り、同じチャンネルに再入場します。</strong> 「〇〇 のステータスを取得しました」と出れば成功です。</li>
+							<li><strong>ツールの「計算機を開く」を押します。</strong> このページを使う場合は上の「ツール連携」をONにします。ブラウザでローカルネットワークへのアクセスを求められたら許可してください。「接続済み」と表示され、分析グラフが開きます。</li>
+						</ol>
+						<p>オークションだけなら再入場や計算機との連携は不要です。「取得中」になったらゲーム内で検索すると、ツールの「オークション」タブに結果が表示されます。</p>
+						<p>保存記録があれば再入場前でも表示できます。ツールを起動したままにしておけば、後から連携をONにしても最新の結果を読み込めます。ツールを閉じても、このページを再読み込みするまで結果は残ります。</p>
 					</details>
 					<template v-if="captureRows">
 						<p v-if="captureScores.invalid" role="alert" class="text-danger">{{ t('現在のステータス・スキル設定ではスコアを計算できません') }}</p>
