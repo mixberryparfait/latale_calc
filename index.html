@@ -67,28 +67,31 @@
 				<small>{{ visible.length }}件</small>
 			</header>
 			<input v-if="graph.data.length > 40" type="search" v-model="query" :aria-label="graph.title + 'の絞り込み'" placeholder="名前で絞り込み">
-			<p class="score-sources-help" v-if="!current">{{ query ? '該当なし' : '集計対象を確認できませんでした。' }}</p>
+			<p class="score-sources-help" v-if="!visible.length">{{ query ? '該当なし' : '集計対象を確認できませんでした。' }}</p>
 			<template v-else>
 				<div class="capture-chart-list">
 					<button type="button" v-for="row in visible.slice(0, limit)" :key="row.label" class="capture-source"
-						:aria-pressed="current.label === row.label" @click="selected = row.label">
+						:aria-pressed="selected === row.label" @click="selected = selected === row.label ? null : row.label">
 						<span>{{ row.label }}</span>
 						<span class="capture-bar"><i :style="{width: row.width + '%'}" :class="{negative: row.totalScore < 0}"></i></span>
+						<small>{{ row.percent.toFixed(1) }}%</small>
 						<strong>{{ row.count ? format(row.totalScore) : '未確認' }}</strong>
 					</button>
 					<button v-if="visible.length > limit" type="button" class="text-accent" @click="limit += 40">さらに表示</button>
 				</div>
-				<h6>{{ current.label }}</h6>
-				<p class="score-sources-help" v-if="!current.options.length">{{ current.count ? '換算対象の効果なし' : '集計できるデータなし' }}</p>
-				<div v-else class="score-source-detail">
-					<ul>
-						<li v-for="(option, i) in current.options.slice(0, optionLimit)" :key="i">
-							<span><small>{{ option.origin }}</small>{{ option.name }}　{{ option.value.toLocaleString('ja-JP') }}</span>
-							<span>{{ option.status ? format(option.score) : '換算対象外' }}</span>
-						</li>
-					</ul>
-					<button v-if="current.options.length > optionLimit" type="button" class="text-accent" @click="optionLimit += 40">さらに表示</button>
-				</div>
+				<template v-if="current">
+					<h6>{{ current.label }}</h6>
+					<p class="score-sources-help" v-if="!current.options.length">{{ current.count ? '換算対象の効果なし' : '集計できるデータなし' }}</p>
+					<div v-else class="score-source-detail">
+						<ul>
+							<li v-for="(option, i) in current.options.slice(0, optionLimit)" :key="i">
+								<span><small>{{ option.origin }}</small>{{ option.name }}　{{ option.value.toLocaleString('ja-JP') }}</span>
+								<span>{{ option.status ? format(option.score) : '換算対象外' }}</span>
+							</li>
+						</ul>
+						<button v-if="current.options.length > optionLimit" type="button" class="text-accent" @click="optionLimit += 40">さらに表示</button>
+					</div>
+				</template>
 			</template>
 		</section>
 	</template>
@@ -691,7 +694,7 @@
 							ツール連携 {{ captureEnabled ? 'ON' : 'OFF' }}
 						</label>
 						<span v-if="captureConnection" role="status">{{ captureConnection }}</span>
-						<a class="capture-download" href="./status-capture/LataleStatusCapture.exe" download>取得ツールをダウンロード（Windows）</a>
+						<a class="capture-download" href="./status-capture/LataleStatusCapture.exe?v=4.1" download>取得ツールをダウンロード（Windows）</a>
 					</div>
 					<p v-if="sharing && !captureRows" class="score-sources-empty">入力値は「ダメージ計算」で確認できます。分析グラフを見るには、分析の共有URLまたは明細を含むJSONを読み込んでください。</p>
 					<details v-if="!sharing" class="capture-guide" :open="!captureRows">
@@ -733,7 +736,7 @@
 								</div>
 							</div>
 							<div>
-								<p class="score-sources-help">正のスコアに占める割合 · 要素を選ぶと下に詳細を表示</p>
+								<p class="score-sources-help">正のスコアに占める割合 · 項目を選ぶと個別のスコアと割合を表示します。</p>
 								<div class="score-sources-legend">
 									<button v-for="item in captureScores.rows" :key="item.id" type="button" class="capture-source"
 										:aria-pressed="captureDetail.id === item.id" @click="captureSelected = item.id">
@@ -746,7 +749,13 @@
 							</div>
 						</div>
 						<template v-if="captureDetail">
-							<h4 class="label-accent">{{ captureDetail.label }}　{{ captureDetail.registered ? formatRankingDamage(captureDetail.totalScore) : '未確認' }}</h4>
+							<header class="capture-heading">
+								<h4>{{ captureDetail.label }}</h4>
+								<span>全体の {{ (captureDetail.percent || 0).toFixed(1) }}%</span>
+								<strong>{{ captureDetail.registered ? formatRankingDamage(captureDetail.totalScore) : '未確認' }}</strong>
+							</header>
+							<p class="score-sources-help">以下の割合は、この項目内の正のスコア合計に対する比率です。数値は{{ 換算方法 }}で表示します。</p>
+
 							<section v-if="captureEquipment.length" class="capture-allocation capture-equipment">
 								<div class="filter-group">
 									<label for="capture-equipment-sort">並び順</label>
@@ -758,6 +767,8 @@
 								<details v-for="item in captureEquipment" :key="item.label" class="details-container">
 									<summary class="details-summary">
 										<span>{{ item.label }}</span>
+										<span class="capture-meter"><i :style="{width: item.percent + '%'}"></i></span>
+										<small>{{ item.percent.toFixed(1) }}%</small>
 										<strong>{{ formatRankingDamage(item.totalScore) }}</strong>
 									</summary>
 									<section v-for="part in item.sections" :key="part.type">
@@ -772,15 +783,48 @@
 									</section>
 								</details>
 							</section>
-							<div v-if="captureCharts" class="capture-charts">
-								<capture-chart v-for="graph in captureCharts.graphs" :key="captureDetail.id + graph.title" :graph="graph" :format="formatRankingDamage"></capture-chart>
+							<section v-if="captureDetail.id === 'transcendence' && captureAllocation.length" class="capture-transcend">
+								<div class="score-sources-header">
+									<label>並び順
+										<select v-model="captureTranscendSort">
+											<option value="ui">UI順</option>
+											<option value="average">累計ポイント効率</option>
+											<option value="next">次の1Lvポイント効率</option>
+										</select>
+									</label>
+									<small>累計効率 ＝ スコア ÷ 消費P　／　次の効率 ＝ 1Lvの増分 ÷ 必要P</small>
+								</div>
+								<p v-if="captureTranscendSort !== 'ui'" class="score-sources-help">超越1は3列共通で左上から右へ、超越2は列ごとに上から順に表示します。</p>
+								<div class="capture-columns">
+									<section v-for="group in captureAllocation" :key="group.title" :style="{ gridRow: '1 / span ' + (group.items.length + 1) }">
+										<h5>{{ group.title }}</h5>
+										<article v-for="entry in group.items" :key="entry.id">
+											<b>{{ entry.label }}</b>
+											<div><span>Lv {{ entry.level }} / {{ entry.max }}</span><small>{{ entry.spent }}P</small></div>
+											<span class="capture-meter"><i :style="{width: entry.percent + '%'}"></i></span>
+											<div><small>{{ entry.percent.toFixed(1) }}%</small><strong>{{ formatRankingDamage(entry.totalScore) }}</strong></div>
+											<div><small>累計効率</small>{{ entry.average == null ? '—' : formatRankingDamage(entry.average) }}</div>
+											<div class="capture-next"><small>{{ entry.next == null ? '次の効率' : '次の効率 (' + entry.nextCost + 'P)' }}</small>{{ entry.next == null ? 'MAX' : formatRankingDamage(entry.next) }}</div>
+										</article>
+									</section>
+								</div>
+							</section>
+							<div v-else-if="captureCharts" class="capture-charts">
+								<capture-chart v-for="graph in captureCharts.graphs.slice(captureEquipment.length ? 1 : 0)"
+									:key="captureDetail.id + graph.title" :graph="graph" :format="formatRankingDamage"></capture-chart>
 							</div>
-							<p class="score-sources-help">ステータスと取得量 ／ 換算スコア（絶対値の大きい順）</p>
-							<div class="capture-source" v-for="option in captureDetail.options" :key="option.name || option.status">
-								<span>{{ option.name || option.status.replace('_乗算', '%') }}　{{ option.value.toLocaleString('ja-JP') }}</span>
-								<span class="capture-bar"><i :style="{width: option.width + '%'}" :class="{negative: option.score < 0}"></i></span>
-								<strong>{{ option.status ? formatRankingDamage(option.score) : '換算対象外' }}</strong>
-							</div>
+							<template v-else-if="captureAllocation.length">
+								<section v-for="group in captureAllocation" :key="group.title" class="capture-allocation">
+									<h5>{{ group.title }}（{{ group.items.length }}件）</h5>
+									<ul>
+										<li v-for="(entry, index) in group.items" :key="index">
+											<span>{{ entry.label }}</span><span class="capture-note">{{ entry.value }}</span>
+											<strong>{{ entry.totalScore == null ? '個別スコア未取得' : entry.percent.toFixed(1) + '%　' + formatRankingDamage(entry.totalScore) }}</strong>
+										</li>
+									</ul>
+								</section>
+							</template>
+							<p v-else class="score-sources-help">この記録には配分・装着状態の情報がありません。</p>
 						</template>
 					</template>
 				</section>
