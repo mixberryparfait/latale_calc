@@ -44,7 +44,7 @@
 		}
 	</script>
 	<!-- コンパイル済みCSS -->
-	<link rel="stylesheet" href="styles.css?v=20261215-share">
+	<link rel="stylesheet" href="styles.css?v=20261225-equipment">
 	<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="i18n.css">
 </head>
@@ -747,6 +747,31 @@
 						</div>
 						<template v-if="captureDetail">
 							<h4 class="label-accent">{{ captureDetail.label }}　{{ captureDetail.registered ? formatRankingDamage(captureDetail.totalScore) : '未確認' }}</h4>
+							<section v-if="captureEquipment.length" class="capture-allocation capture-equipment">
+								<div class="filter-group">
+									<label for="capture-equipment-sort">並び順</label>
+									<select id="capture-equipment-sort" v-model="captureEquipmentSort">
+										<option value="score">スコア順</option>
+										<option value="slot">装備場所順</option>
+									</select>
+								</div>
+								<details v-for="item in captureEquipment" :key="item.label" class="details-container">
+									<summary class="details-summary">
+										<span>{{ item.label }}</span>
+										<strong>{{ formatRankingDamage(item.totalScore) }}</strong>
+									</summary>
+									<section v-for="part in item.sections" :key="part.type">
+										<h5>{{ part.title || part.type }}<strong>{{ part.options.length ? formatRankingDamage(part.score) : '—' }}</strong></h5>
+										<p v-if="part.note">{{ part.note }}</p>
+										<ul v-if="part.options.length">
+											<li v-for="(option, index) in part.options" :key="index">
+												<span>{{ option.name }}　{{ option.value.toLocaleString('ja-JP') }}</span>
+												<strong>{{ option.status ? formatRankingDamage(option.score) : '換算対象外' }}</strong>
+											</li>
+										</ul>
+									</section>
+								</details>
+							</section>
 							<div v-if="captureCharts" class="capture-charts">
 								<capture-chart v-for="graph in captureCharts.graphs" :key="captureDetail.id + graph.title" :graph="graph" :format="formatRankingDamage"></capture-chart>
 							</div>
@@ -1058,7 +1083,7 @@
 	<!-- メインアプリケーション -->
 	<script src="js/i18n-ko.js?v=20261004-memorial"></script>
 	<script src="js/i18n.js?v=20261002-i18n-2"></script>
-	<script src="bundle.min.js?v=20261219-capture"></script>
+	<script src="bundle.min.js?v=20261225-equipment"></script>
 </body>
 
 </html>
