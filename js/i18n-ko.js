@@ -1,5 +1,9 @@
 /* UI translations only. Proper names intentionally remain in Japanese. */
 window.LATALE_KO = Object.fromEntries(`
+すべて表示|모두 표시
+行を折りたたみ中|개 행 접힘
+行をクリックすると、その上の行を折りたたみます。|행을 클릭하면 그 위의 행이 접힙니다.
+この行より上を折りたたむ|이 행 위로 접기
 ＋ 効果|＋ 효과
 このスキルに手動入力の効果を追加します|이 스킬에 수동 입력 효과를 추가합니다
 スキル {0}に効果を追加|스킬 {0}에 효과 추가
