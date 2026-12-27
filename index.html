@@ -240,7 +240,7 @@
 						</div>
 					</div>
 					<div v-else class="details-content json-import-panel character-share">
-						<p>{{ captureRows ? 'ステータスと装備・図鑑などの分析明細を共有します。' : '分析明細がないため、現在のステータスだけを出力します。' }}敵とスキルは受け取った人の設定を使います。</p>
+						<p>{{ captureRows ? 'ステータスと覚醒・超越の配分、星座の成長・幸運、装備などの取得状態を共有します。' : '分析明細がないため、現在のステータスだけを出力します。' }}敵とスキルは受け取った人の設定を使います。</p>
 						<p v-if="captureRows">{{ localShare ? '分析の共有URLはこのPCでの確認用です。' : '共有URLを作成すると、分析明細を含むデータをCloudflareに期限なしで保存します。リンクを知っている人は誰でも閲覧できます。' }}</p>
 						<div class="json-import-actions">
 							<button v-if="captureRows" type="button" @click="exportShare('analysis')">分析の共有URLをコピー</button>
@@ -697,8 +697,9 @@
 						<a class="capture-download" href="./status-capture/LataleStatusCapture.exe?v=0.03b" download>取得ツールをダウンロード（Windows）</a>
 						<span>0.03b ベータ版（2026/12/25 更新）</span>
 					</div>
+					<p v-if="!sharing && captureVersionMessage" role="alert" class="text-danger">{{ captureVersionMessage }}</p>
 					<p v-if="sharing && !captureRows" class="score-sources-empty">入力値は「ダメージ計算」で確認できます。分析グラフを見るには、分析の共有URLまたは明細を含むJSONを読み込んでください。</p>
-					<details v-if="!sharing" class="capture-guide" :open="!captureRows">
+					<details v-if="!sharing" class="capture-guide">
 						<summary>取得ツールの初期設定と使い方（Windows）</summary>
 						<p><strong>取得の仕組みとご利用について</strong><br>
 							このツールは、Windows向けのネットワークモニタリングツール「<strong>Npcap</strong>」でコピーされたゲーム通信を読み取って、ステータスやオークションの検索結果を表示します。<br>
@@ -737,10 +738,10 @@
 								</div>
 							</div>
 							<div>
-								<p class="score-sources-help">正のスコアに占める割合 · 項目を選ぶと個別のスコアと割合を表示します。</p>
+								<p class="score-sources-help">正のスコアに占める割合 · 項目を選ぶと個別のスコアと割合を表示します。覚醒は記録があればツリーを開きます。</p>
 								<div class="score-sources-legend">
 									<button v-for="item in captureScores.rows" :key="item.id" type="button" class="capture-source"
-										:aria-pressed="captureDetail.id === item.id" @click="captureSelected = item.id">
+										:aria-pressed="captureDetail?.id === item.id" @click="selectCapture(item.id)">
 										<span><i class="score-sources-dot" :style="{background: item.color}"></i> {{ item.label }}</span>
 										<span class="capture-bar"><i :style="{width: (item.percent || 0) + '%', background: item.color}"></i></span>
 										<span>{{ (item.percent || 0).toFixed(1) }}%</span>
@@ -756,7 +757,8 @@
 								<strong>{{ captureDetail.registered ? formatRankingDamage(captureDetail.totalScore) : '未確認' }}</strong>
 							</header>
 							<p class="score-sources-help">以下の割合は、この項目内の正のスコア合計に対する比率です。数値は{{ 換算方法 }}で表示します。</p>
-
+							<button v-if="captureDetail.id === 'awakening' && captureAwakenPages.some(page => page.size)"
+								type="button" class="label-accent" @click="selectCapture('awakening')">覚醒ツリーを開く</button>
 							<section v-if="captureEquipment.length" class="capture-allocation capture-equipment">
 								<div class="filter-group">
 									<label for="capture-equipment-sort">並び順</label>
@@ -965,6 +967,12 @@
 	</div>
 
 	<div v-if="activeMainTab === 'awaken1' || activeMainTab === 'awaken2'" class="mb-4">
+		<div v-if="awakenPreview" class="capture-actions">
+			<strong>取得時の配分（閲覧専用）</strong>
+			<span v-for="(page, i) in awakenPreview" :key="i">覚醒{{ i + 1 }}　{{ page.size ? page.size + 'マス' : '記録なし' }}</span>
+			<button type="button" @click="onTabChange('breakdown')">ステータス分析に戻る</button>
+		</div>
+		<template v-else>
 		<div class="flex flex-wrap items-center gap-4 mb-3">
 			<div class="flex flex-wrap items-center gap-2 px-3 py-2 bg-bg-secondary border border-border rounded-lg">
 				<label class="text-xs">{{ t("追加ポイント：") }}</label>
@@ -1005,6 +1013,7 @@
 				</label>
 			</div>
 		</div>
+		</template>
 
 	<!-- Canvas表示エリア（アスペクト比1940:1060を維持） -->
 	<div class="relative border rounded overflow-hidden" style="width: 100%; max-width: 1000px; aspect-ratio: 1940 / 1060; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
